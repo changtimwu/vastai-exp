@@ -1,0 +1,11 @@
+# Local orchestration deps for bench.py.
+#
+# Everything the benchmark itself needs (huggingface_hub, hf_transfer, CUDA
+# toolchain, llama.cpp) is installed on the rented box by remote_setup.sh --
+# nothing here ships to the remote.
+#
+# Pinned deliberately: bench.py shells out to the `vastai` CLI and parses its
+# JSON/stdout, and past releases have changed default offer filters under us.
+# Bump this on purpose, then re-run a search to confirm offers still come back.
+# https://pypi.org/project/vastai/
+vastai==1.5.5

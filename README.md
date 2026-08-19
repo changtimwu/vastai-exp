@@ -5,11 +5,56 @@ GGUF on Hugging Face, get tokens/sec back — no manual SSH, no leftover instanc
 
 ## Setup
 
+You need Python 3.10+ (the [`vastai`](https://pypi.org/project/vastai/) package
+requires `>=3.10,<4`), an SSH key pair, and a funded vast.ai account.
+
+### 1. Virtual environment
+
 ```bash
-. venv/bin/activate
-vastai set api-key <KEY>
-vastai create ssh-key "$(cat ~/.ssh/id_rsa.pub)"   # any local key works
+git clone https://github.com/changtimwu/vastai-exp.git
+cd vastai-exp
+
+python3 -m venv venv
+source venv/bin/activate          # Windows PowerShell: venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
 ```
+
+The venv has to live at `./venv` inside the repo: `bench.py` invokes
+`venv/bin/vastai` by absolute path rather than trusting `$PATH`, so `./bench.py`
+works whether or not the venv is activated. If you keep environments elsewhere,
+symlink it — `ln -s ~/envs/vastai-exp venv`.
+
+Deactivate with `deactivate`; wipe and start over with `rm -rf venv`.
+
+### 2. Credentials
+
+```bash
+vastai set api-key <KEY>          # from https://cloud.vast.ai/manage-keys/
+```
+
+The key is written to `~/.config/vastai/vast_api_key`, outside the repo — it is
+account-wide, not per-project, so this is a one-time step per machine.
+
+### 3. SSH key
+
+`bench.py` SSHes into the rented box, so vast.ai needs your public key. Generate
+one if you don't have it (`ssh-keygen -t ed25519`), then register it:
+
+```bash
+vastai create ssh-key "$(cat ~/.ssh/id_ed25519.pub)"   # any local key works
+```
+
+### 4. Verify
+
+```bash
+vastai show user --raw | head          # 200 + your account JSON = key is good
+vastai show ssh-keys                   # your key should be listed
+./bench.py --help
+```
+
+If `./bench.py` dies with `No such file or directory: .../venv/bin/vastai`, the
+venv is missing or was created somewhere other than `./venv` — redo step 1.
 
 ## Usage
 
@@ -68,8 +113,10 @@ What it does, end to end:
 ## Layout
 
 ```
-bench.py          orchestrator: search → rent → run → tear down
-remote_setup.sh   runs on the rented box: build llama.cpp, fetch GGUF, bench
-venv/             vastai CLI + its deps
-results/          per-instance .log and .out from each run
+bench.py           orchestrator: search → rent → run → tear down
+remote_setup.sh    runs on the rented box: build llama.cpp, fetch GGUF, bench
+requirements.txt   local deps — just the vastai CLI (see Setup)
+venv/              vastai CLI + its deps (gitignored)
+results/           per-instance .log and .out from each run (gitignored)
+benchmarks/        committed writeups of past runs
 ```
