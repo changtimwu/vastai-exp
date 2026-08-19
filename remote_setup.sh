@@ -61,7 +61,14 @@ if [ "$NGPU" -lt 1 ]; then
     echo "no GPUs visible inside container" >&2
     exit 1
 fi
-SPLIT=$(python3 -c "print(','.join(['1']*$NGPU))")
+# llama-bench and the rest disagree on --tensor-split grammar: llama-bench
+# splits on "," to mean "sweep these separate configs" and uses "/" between
+# devices, so "1,1" there means "run twice, everything on GPU0" -- which OOMs
+# and reports the useless "failed to load model". Everyone else wants commas.
+case "$BIN" in
+    llama-bench) SPLIT=$(python3 -c "print('/'.join(['1']*$NGPU))") ;;
+    *)           SPLIT=$(python3 -c "print(','.join(['1']*$NGPU))") ;;
+esac
 cd /root/llama.cpp
 
 PROMPT='Explain in detail how speculative decoding works in a transformer-based language model, covering draft models, verification, acceptance criteria, and the speedups it enables. Use technical language and concrete examples.'
@@ -70,7 +77,11 @@ PROMPT='Explain in detail how speculative decoding works in a transformer-based 
 # llama-completion is the one-shot binary recent llama.cpp directs us to.
 case "$BIN" in
     llama-cli|llama-completion)
-        EXTRA_DEFAULTS=(-p "$PROMPT" -n 256 --no-warmup -s 42)
+        # -st (--single-turn) makes llama-cli exit after one turn instead of
+        # looping on EOF in chat mode. Without it the run only ends via the
+        # timeout/SIGKILL below, which also truncates the perf + speculative
+        # acceptance trailers that print at clean exit.
+        EXTRA_DEFAULTS=(-p "$PROMPT" -n 256 --no-warmup -s 42 -st)
         ;;
     *)
         EXTRA_DEFAULTS=()
