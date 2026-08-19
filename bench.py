@@ -168,11 +168,27 @@ def _ssh_ping(host: str, port: int) -> bool:
 
 
 def destroy_instance(instance_id: int) -> None:
+    # -y is load-bearing: `vastai destroy instance` prompts for confirmation and
+    # exits *0* when the prompt is aborted on EOF (which is what happens with no
+    # tty, e.g. capture_output=True or a backgrounded run). Without it check=True
+    # sees success, we print "destroyed", and the instance bills forever.
     try:
-        vastai("destroy", "instance", str(instance_id))
-        print(f"  destroyed {instance_id}")
+        vastai("destroy", "instance", str(instance_id), "-y")
     except subprocess.CalledProcessError as e:
         print(f"WARN: destroy failed for {instance_id}: {e.stderr or e}", file=sys.stderr)
+        return
+    # Don't trust the CLI's word for it either -- confirm it left the list.
+    for _ in range(6):
+        time.sleep(5)
+        try:
+            live = {i["id"] for i in json.loads(vastai("show", "instances", "--raw") or "[]")}
+        except (subprocess.CalledProcessError, json.JSONDecodeError, TypeError):
+            continue
+        if instance_id not in live:
+            print(f"  destroyed {instance_id}")
+            return
+    print(f"WARN: {instance_id} still listed after destroy -- CHECK MANUALLY, "
+          f"it is still billing", file=sys.stderr)
 
 
 def ssh_run(info: dict, remote_cmd: str) -> int:
