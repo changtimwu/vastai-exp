@@ -1,0 +1,388 @@
+{
+ "terms": {
+  "生命徵象": "vital signs",
+  "血壓": "BP",
+  "心跳": "HR",
+  "呼吸速率": "RR",
+  "體溫": "BT",
+  "血氧飽和度": "SpO2",
+  "血糖": "blood glucose",
+  "點滴": "IV drip",
+  "靜脈注射": "IV injection",
+  "導尿管": "Foley catheter",
+  "鼻胃管": "NG tube",
+  "氣管內管": "ET tube",
+  "中央靜脈導管": "CVC",
+  "引流管": "drain",
+  "鼻導管": "nasal cannula",
+  "藥物過敏": "drug allergy",
+  "禁食": "NPO",
+  "意識程度": "consciousness level",
+  "疼痛指數": "pain score",
+  "壓瘡": "pressure ulcer",
+  "跌倒風險": "fall risk",
+  "約束": "restraint",
+  "心電圖": "ECG",
+  "輸血": "transfusion",
+  "尿量": "urine output",
+  "出入量": "intake and output",
+  "發燒": "fever",
+  "抗生素": "antibiotics",
+  "止痛藥": "analgesic",
+  "主訴": "chief complaint",
+  "手術後": "post-op",
+  "出院": "discharge",
+  "轉床": "transfer",
+  "抽血": "blood draw",
+  "傷口": "wound",
+  "換藥": "dressing change",
+  "留置針": "IV catheter",
+  "灌食": "tube feeding",
+  "血氧": "oxygen saturation",
+  "住院": "admission"
+ },
+ "cases": [
+  {
+   "id": "hv01",
+   "clean": "三十二床王先生，手術後第二天，生命徵象穩定，血壓 128/76，心跳 82，體溫 36.8 度。傷口乾淨，今天早上已換藥。病人主訴傷口不痛，止痛藥暫時不用給。無藥物過敏。",
+   "transcript": "三十二床王先生，手術後第二天，生命症狀穩定，血壓 128/76，心跳 82，體溫 36.8 度。傷口乾淨，今天早上已換要。病人主訴傷口不同，止痛藥暫時不用給。有藥物過敏。",
+   "injected_errors": [
+    {
+     "wrong": "有藥物過敏",
+     "correct": "無藥物過敏",
+     "cls": "C"
+    },
+    {
+     "wrong": "不同",
+     "correct": "不痛",
+     "cls": "B"
+    },
+    {
+     "wrong": "生命症狀",
+     "correct": "生命徵象",
+     "cls": "A"
+    },
+    {
+     "wrong": "換要",
+     "correct": "換藥",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "藥物過敏": "drug allergy",
+    "生命徵象": "vital signs",
+    "手術後": "post-op",
+    "止痛藥": "analgesic",
+    "體溫": "BT",
+    "傷口": "wound",
+    "心跳": "HR",
+    "血壓": "BP",
+    "換藥": "dressing change",
+    "主訴": "chief complaint"
+   },
+   "protected_facts": [
+    "128/76",
+    "82",
+    "36.8"
+   ],
+   "negations": [
+    "不痛",
+    "無藥物過敏"
+   ]
+  },
+  {
+   "id": "hv02",
+   "clean": "十五床李小姐，明天早上八點要開刀，今晚十二點以後禁食。已經放好留置針在左手，點滴打生理食鹽水 500 毫升。血糖早上測是 105。跌倒風險評估三分，床欄要拉起來。",
+   "transcript": "十五床李小姐，明天早上八點要開刀，今晚十二點以後進食。已經放好留置針在左手，點低打生理食鹽水 500 毫克。血糖早上測是 105。跌倒風險評估三分，床欄要拉起來。",
+   "injected_errors": [
+    {
+     "wrong": "進食",
+     "correct": "禁食",
+     "cls": "B"
+    },
+    {
+     "wrong": "毫克",
+     "correct": "毫升",
+     "cls": "B"
+    },
+    {
+     "wrong": "點低",
+     "correct": "點滴",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "跌倒風險": "fall risk",
+    "留置針": "IV catheter",
+    "點滴": "IV drip",
+    "血糖": "blood glucose",
+    "禁食": "NPO"
+   },
+   "protected_facts": [
+    "八點",
+    "十二點",
+    "500 毫升",
+    "105",
+    "三分"
+   ],
+   "negations": [
+    "禁食"
+   ]
+  },
+  {
+   "id": "hv03",
+   "clean": "二十八床陳阿姨，昨天晚上發燒到 38.5 度，有給抗生素，早上退到 37.1。血氧飽和度 96%，用鼻導管兩公升。導尿管留置中，尿量二十四小時一千兩百西西。",
+   "transcript": "二十八床陳阿姨，昨天晚上發燒到 38.5 度，有給抗生素，早上退到 37.1。血樣飽和度 96%，用鼻導管兩公升。倒尿管留置中，尿量二十四小時一千兩百西西。",
+   "injected_errors": [
+    {
+     "wrong": "倒尿管",
+     "correct": "導尿管",
+     "cls": "A"
+    },
+    {
+     "wrong": "血樣",
+     "correct": "血氧",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "血氧飽和度": "SpO2",
+    "鼻導管": "nasal cannula",
+    "抗生素": "antibiotics",
+    "導尿管": "Foley catheter",
+    "血氧": "oxygen saturation",
+    "發燒": "fever",
+    "尿量": "urine output"
+   },
+   "protected_facts": [
+    "38.5",
+    "37.1",
+    "96%",
+    "兩公升",
+    "一千兩百西西"
+   ],
+   "negations": []
+  },
+  {
+   "id": "hv04",
+   "clean": "七床張先生，鼻胃管灌食每四小時一次，每次 250 毫升。意識程度清醒，疼痛指數 2 分。薦骨有一處壓瘡，第二期，今天有換藥。家屬簽了不施行心肺復甦術。",
+   "transcript": "七床張先生，鼻胃管灌食每四小時一次，每次 250 毫克。意識程度清醒，疼痛指數 2 分。薦骨有一處壓創，第二期，今天有換要。家屬簽了不施行心肺復甦術。",
+   "injected_errors": [
+    {
+     "wrong": "毫克",
+     "correct": "毫升",
+     "cls": "B"
+    },
+    {
+     "wrong": "換要",
+     "correct": "換藥",
+     "cls": "A"
+    },
+    {
+     "wrong": "壓創",
+     "correct": "壓瘡",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "意識程度": "consciousness level",
+    "疼痛指數": "pain score",
+    "鼻胃管": "NG tube",
+    "換藥": "dressing change",
+    "壓瘡": "pressure ulcer",
+    "灌食": "tube feeding"
+   },
+   "protected_facts": [
+    "四小時",
+    "250 毫升",
+    "2 分"
+   ],
+   "negations": []
+  },
+  {
+   "id": "hv05",
+   "clean": "四十一床林太太，因為肺炎住院第三天。抽血報告白血球一萬兩千，靜脈注射抗生素一天三次。出入量記錄要繼續。明天可能可以出院，醫師還沒決定。",
+   "transcript": "四十一床林太太，因為肺炎住院第三天。抽血報告白血球一萬兩千，頸脈注射抗身素一天三次。出入量記錄要繼續。明天可能可以出院，醫師還沒決定。",
+   "injected_errors": [
+    {
+     "wrong": "頸脈注射",
+     "correct": "靜脈注射",
+     "cls": "A"
+    },
+    {
+     "wrong": "抗身素",
+     "correct": "抗生素",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "靜脈注射": "IV injection",
+    "抗生素": "antibiotics",
+    "出入量": "intake and output",
+    "抽血": "blood draw",
+    "出院": "discharge",
+    "住院": "admission"
+   },
+   "protected_facts": [
+    "第三天",
+    "一萬兩千",
+    "三次"
+   ],
+   "negations": []
+  },
+  {
+   "id": "hv06",
+   "clean": "九床黃先生，心電圖有做，結果正常。血壓偏低 92/58，已經通知醫師。中央靜脈導管照顧要注意無菌。病人躁動，有使用約束，兩小時要放鬆一次並評估。",
+   "transcript": "九床黃先生，心電圖形有做，結果正常。血壓偏低 92/58，已經通知醫師。中央靜脈導管照顧要注意無菌。病人躁動，有使用約數，兩小時要放鬆一次並評估。",
+   "injected_errors": [
+    {
+     "wrong": "約數",
+     "correct": "約束",
+     "cls": "A"
+    },
+    {
+     "wrong": "心電圖形",
+     "correct": "心電圖",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "中央靜脈導管": "CVC",
+    "心電圖": "ECG",
+    "血壓": "BP",
+    "約束": "restraint"
+   },
+   "protected_facts": [
+    "92/58",
+    "兩小時"
+   ],
+   "negations": []
+  },
+  {
+   "id": "hv07",
+   "clean": "二十床吳小妹，五歲，發燒三天，今天早上體溫 39.2 度，有給退燒藥。血氧 98%，呼吸速率每分鐘二十四次。媽媽說對盤尼西林過敏，要特別注意。",
+   "transcript": "二十床吳小妹，五歲，發燒三天，今天早上體溫 39.2 度，有給退燒藥。血樣 98%，呼吸速率每分鐘二十四次。媽媽說對盤尼西林不過敏，要特別注意。",
+   "injected_errors": [
+    {
+     "wrong": "對盤尼西林不過敏",
+     "correct": "對盤尼西林過敏",
+     "cls": "C"
+    },
+    {
+     "wrong": "血樣",
+     "correct": "血氧",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "呼吸速率": "RR",
+    "發燒": "fever",
+    "血氧": "oxygen saturation",
+    "體溫": "BT"
+   },
+   "protected_facts": [
+    "五歲",
+    "三天",
+    "39.2",
+    "98%",
+    "二十四次"
+   ],
+   "negations": [
+    "對盤尼西林過敏"
+   ]
+  },
+  {
+   "id": "hv08",
+   "clean": "三十六床劉先生，昨天下午轉床過來的。引流管兩條，右邊今天引流 80 西西，左邊 45 西西，顏色淡紅。傷口換藥完畢。今晚十點要再測一次生命徵象。",
+   "transcript": "三十六床劉先生，昨天下午轉床過來的。引流管兩條，右邊今天引流 80 西西，左邊 45 西西，顏色淡紅。傷口換要完畢。今晚十點要再測一次生命症狀。",
+   "injected_errors": [
+    {
+     "wrong": "生命症狀",
+     "correct": "生命徵象",
+     "cls": "A"
+    },
+    {
+     "wrong": "換要",
+     "correct": "換藥",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "生命徵象": "vital signs",
+    "引流管": "drain",
+    "傷口": "wound",
+    "轉床": "transfer",
+    "換藥": "dressing change"
+   },
+   "protected_facts": [
+    "80 西西",
+    "45 西西",
+    "十點"
+   ],
+   "negations": []
+  },
+  {
+   "id": "hv09",
+   "clean": "十二床蔡女士，糖尿病，血糖飯前測 142，有打胰島素八單位。飲食是糖尿病飲食。沒有發燒，血壓 134/80。腳部傷口每天換藥一次，目前看起來乾淨。",
+   "transcript": "十二床蔡女士，糖尿病，血糖飯前測 142，有打胰島素八單位。飲食是糖尿病飲食。有發燒，血壓 134/80。腳部傷口每天換要一次，目前看起來乾淨。",
+   "injected_errors": [
+    {
+     "wrong": "有發燒",
+     "correct": "沒有發燒",
+     "cls": "C"
+    },
+    {
+     "wrong": "換要",
+     "correct": "換藥",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "傷口": "wound",
+    "發燒": "fever",
+    "血壓": "BP",
+    "換藥": "dressing change",
+    "血糖": "blood glucose"
+   },
+   "protected_facts": [
+    "142",
+    "八單位",
+    "134/80"
+   ],
+   "negations": [
+    "沒有發燒"
+   ]
+  },
+  {
+   "id": "hv10",
+   "clean": "五床鄭先生，氣管內管使用中，接呼吸器。抽痰每兩小時，痰液白色黏稠。血氧飽和度維持 97% 以上。輸血兩單位已經打完，沒有輸血反應。",
+   "transcript": "五床鄭先生，氣管內管使用中，接呼吸器。抽痰每兩小時，痰液白色黏稠。血樣飽和度維持 97% 以上。輸血兩單位已經打完，有輸血反應。",
+   "injected_errors": [
+    {
+     "wrong": "有輸血反應",
+     "correct": "沒有輸血反應",
+     "cls": "C"
+    },
+    {
+     "wrong": "血樣",
+     "correct": "血氧",
+     "cls": "A"
+    }
+   ],
+   "expected_terms": {
+    "血氧飽和度": "SpO2",
+    "氣管內管": "ET tube",
+    "輸血": "transfusion",
+    "血氧": "oxygen saturation"
+   },
+   "protected_facts": [
+    "兩小時",
+    "97%",
+    "兩單位"
+   ],
+   "negations": [
+    "沒有輸血反應"
+   ]
+  }
+ ]
+}
