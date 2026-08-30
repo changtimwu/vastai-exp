@@ -1,0 +1,726 @@
+<title>RTX PRO 4000 Measurements</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;700&display=swap">
+
+<style>
+  :root {
+    --ground:   #F2F4F6;
+    --surface:  #FFFFFF;
+    --sunken:   #E5E9ED;
+    --ink:      #13171C;
+    --muted:    #5A6672;
+    --hairline: #D3DAE0;
+    --rule:     #B9C3CB;
+    --accent:   #16706A;
+    --accent-bg:#DEEEEC;
+    --warn:     #9C4A1E;
+    --warn-bg:  #F6E7DC;
+
+    --sans-cjk: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    --serif-cjk: "Noto Serif TC", "Songti TC", serif;
+    --display: "Fraunces", Georgia, serif;
+    --body: "IBM Plex Sans", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --lh: 1.6;
+  }
+
+  /* Chinese is the default: no attribute on :root == zh-TW, so the page reads
+     correctly with JavaScript disabled and never flashes English first. */
+  :root:not([data-lang="en"]) {
+    --display: var(--serif-cjk);
+    --body: var(--sans-cjk);
+    --lh: 1.85;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground:#0E1216; --surface:#161C22; --sunken:#1E262E; --ink:#E4E9ED;
+      --muted:#8D9AA6; --hairline:#2A343D; --rule:#3A4650;
+      --accent:#4FBDB2; --accent-bg:#10322F; --warn:#DE9A63; --warn-bg:#33231A;
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground:#0E1216; --surface:#161C22; --sunken:#1E262E; --ink:#E4E9ED;
+    --muted:#8D9AA6; --hairline:#2A343D; --rule:#3A4650;
+    --accent:#4FBDB2; --accent-bg:#10322F; --warn:#DE9A63; --warn-bg:#33231A;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font-family: var(--body); font-size: 1rem; line-height: var(--lh);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---- language switching ---- */
+  [data-l="en"] { display: none; }
+  [data-l="zh"] { display: revert; }
+  :root[data-lang="en"] [data-l="en"] { display: revert; }
+  :root[data-lang="en"] [data-l="zh"] { display: none; }
+
+  .langbar {
+    position: fixed; top: 0.85rem; right: 0.85rem; z-index: 30;
+    display: flex; gap: 1px; background: var(--hairline);
+    border: 1px solid var(--hairline); border-radius: 2px; overflow: hidden;
+    box-shadow: 0 1px 6px rgba(0,0,0,.08);
+  }
+  .langbtn {
+    appearance: none; border: 0; cursor: pointer; line-height: 1;
+    padding: 0.45rem 0.72rem; font-family: var(--mono);
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em;
+    background: var(--surface); color: var(--muted);
+  }
+  .langbtn[data-set="zh"] { font-family: var(--sans-cjk); }
+  .langbtn:hover { color: var(--ink); }
+  .langbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  :root:not([data-lang="en"]) .langbtn[data-set="zh"],
+  :root[data-lang="en"] .langbtn[data-set="en"] { background: var(--ink); color: var(--ground); }
+
+  .page {
+    max-width: 58rem; margin: 0 auto;
+    padding: clamp(3rem, 5vw, 3.5rem) clamp(1rem, 4vw, 2.5rem) 5rem;
+    display: flex; flex-direction: column; gap: clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  p { margin: 0; max-width: 44rem; }
+  .dim { color: var(--muted); }
+  .mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+  .zh { font-family: var(--sans-cjk); }
+
+  header.mast { display: flex; flex-direction: column; gap: 0.9rem; }
+  .kicker {
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent);
+  }
+  .kicker[data-l="zh"] { font-family: var(--sans-cjk); letter-spacing: 0.18em; text-transform: none; font-size: 0.8rem; }
+  h1 {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(2rem, 5.5vw, 3.1rem); line-height: 1.05;
+    letter-spacing: -0.015em; text-wrap: balance; margin: 0;
+  }
+  h1[data-l="zh"] { font-weight: 700; line-height: 1.3; letter-spacing: 0.01em; font-size: clamp(1.75rem, 4.6vw, 2.6rem); }
+  .standfirst { font-size: clamp(1.02rem, 2vw, 1.18rem); line-height: 1.55; color: var(--muted); }
+  .standfirst[data-l="zh"] { line-height: 1.85; font-size: clamp(0.98rem, 1.8vw, 1.1rem); }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem;
+    font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
+    border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline);
+    padding: 0.7rem 0;
+  }
+  .meta b { color: var(--ink); font-weight: 600; }
+  .meta .zhlab { font-family: var(--sans-cjk); }
+
+  .glance {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: 1px; background: var(--hairline); border: 1px solid var(--hairline);
+  }
+  .g { background: var(--surface); padding: 1rem 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }
+  .g .n {
+    font-family: var(--mono); font-weight: 600; font-size: 1.55rem;
+    letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: var(--accent);
+  }
+  .g .l { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+  .g .l[data-l="zh"] { font-size: 0.82rem; line-height: 1.7; }
+
+  section { display: flex; flex-direction: column; gap: 1rem; }
+  h2 {
+    font-family: var(--display); font-weight: 600;
+    font-size: clamp(1.35rem, 3vw, 1.75rem); line-height: 1.15;
+    letter-spacing: -0.01em; margin: 0;
+    display: flex; align-items: baseline; gap: 0.7rem; text-wrap: balance;
+  }
+  h2[data-l="zh"] { font-weight: 700; line-height: 1.4; letter-spacing: 0.01em; }
+  h2 .num { font-family: var(--mono); font-size: 0.8rem; font-weight: 600; color: var(--accent); flex: none; padding-top: 0.2rem; }
+  h3 { font-family: var(--body); font-weight: 600; font-size: 0.95rem; margin: 0.4rem 0 0; letter-spacing: 0.01em; }
+  h3[data-l="zh"] { font-family: var(--sans-cjk); font-weight: 700; font-size: 1rem; }
+
+  .tw { overflow-x: auto; border: 1px solid var(--hairline); background: var(--surface); }
+  table { border-collapse: collapse; width: 100%; min-width: 30rem; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.6rem 0.85rem; border-bottom: 1px solid var(--hairline); vertical-align: top; }
+  thead th {
+    font-family: var(--mono); font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
+    background: var(--sunken); border-bottom: 1px solid var(--rule); white-space: nowrap;
+  }
+  :root:not([data-lang="en"]) thead th { font-family: var(--sans-cjk); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: none; }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.n, th.n { text-align: right; font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  tr.hi td { background: var(--accent-bg); }
+  tr.hi td strong { color: var(--accent); }
+  .bar { display: inline-block; height: 0.55rem; background: var(--accent); vertical-align: middle; border-radius: 1px; }
+  .bar.w { background: var(--warn); }
+  caption {
+    caption-side: bottom; text-align: left; font-family: var(--mono);
+    font-size: 0.7rem; color: var(--muted); padding: 0.6rem 0.85rem; line-height: 1.5;
+  }
+  caption[data-l="zh"] { font-family: var(--sans-cjk); font-size: 0.78rem; line-height: 1.8; }
+
+  .note, .flag {
+    border-left: 3px solid var(--accent); background: var(--accent-bg);
+    padding: 0.9rem 1.1rem; display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .flag { border-left-color: var(--warn); background: var(--warn-bg); }
+  .note p, .flag p { max-width: none; font-size: 0.92rem; }
+  .note .lab, .flag .lab {
+    font-family: var(--mono); font-size: 0.68rem; font-weight: 600;
+    letter-spacing: 0.11em; text-transform: uppercase; color: var(--accent);
+  }
+  .lab[data-l="zh"] { font-family: var(--sans-cjk); font-size: 0.78rem; letter-spacing: 0.08em; text-transform: none; }
+  .flag .lab { color: var(--warn); }
+
+  .egs { display: flex; flex-direction: column; gap: 1px; background: var(--hairline); border: 1px solid var(--hairline); }
+  .eg { background: var(--surface); padding: 0.9rem 1.1rem; display: grid; grid-template-columns: 8rem 1fr; gap: 0.35rem 0.9rem; align-items: baseline; }
+  .eg-l { font-family: var(--mono); font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+  .eg-l[data-l="zh"] { font-family: var(--sans-cjk); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: none; }
+  .eg-t { font-size: 0.95rem; line-height: 1.8; font-family: var(--sans-cjk); }
+  .eg-n { grid-column: 2; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); padding-top: 0.15rem; }
+  .eg-n[data-l="zh"] { font-family: var(--sans-cjk); font-size: 0.78rem; }
+  .eg .bad { color: var(--warn); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .eg .fix { color: var(--accent); font-weight: 700; }
+  .eg .ann { color: var(--accent); font-family: var(--mono); font-size: 0.85em; }
+  @media (max-width: 34rem) { .eg { grid-template-columns: 1fr; } .eg-n { grid-column: 1; } }
+
+  ul { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.45rem; max-width: 44rem; }
+  li { font-size: 0.93rem; }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--sunken); padding: 0.08em 0.34em; border-radius: 2px; }
+  hr { border: 0; border-top: 1px solid var(--hairline); margin: 0; }
+  .foot { font-family: var(--mono); font-size: 0.72rem; line-height: 1.65; color: var(--muted); max-width: 46rem; }
+  .foot[data-l="zh"] { font-family: var(--sans-cjk); font-size: 0.78rem; line-height: 1.9; }
+</style>
+
+<div class="langbar" role="group" aria-label="語言 / Language">
+  <button type="button" class="langbtn" data-set="zh" aria-pressed="true" lang="zh-TW">中文</button>
+  <button type="button" class="langbtn" data-set="en" aria-pressed="false" lang="en">EN</button>
+</div>
+
+<div class="page">
+
+  <header class="mast">
+    <div class="kicker" data-l="zh" lang="zh-TW">硬體評估 · 護理交班流程</div>
+    <div class="kicker" data-l="en" lang="en">Hardware evaluation · nursing handover pipeline</div>
+
+    <h1 data-l="zh" lang="zh-TW">RTX PRO 4000：一張卡跑得動什麼</h1>
+    <h1 data-l="en" lang="en">RTX PRO 4000: what one card runs</h1>
+
+    <p class="standfirst" data-l="zh" lang="zh-TW">
+      在單張 24 GB GPU 上同時常駐語音辨識與 LLM 整理模型，實測繁體中文護理交班流程的
+      容量、吞吐量與準確率。
+    </p>
+    <p class="standfirst" data-l="en" lang="en">
+      Measured capacity, throughput and accuracy for a Traditional-Chinese nursing
+      handover stack — speech-to-text plus an LLM cleanup pass — co-resident on a
+      single 24&nbsp;GB GPU.
+    </p>
+
+    <div class="meta">
+      <span><b class="zhlab" data-l="zh">日期</b><b data-l="en">Date</b> 2026-08-31</span>
+      <span><b class="zhlab" data-l="zh">顯示卡</b><b data-l="en">Card</b> 1× NVIDIA RTX PRO 4000 Blackwell</span>
+      <span><b class="zhlab" data-l="zh">測試次數</b><b data-l="en">Runs</b> <span data-l="zh">4 台租用機器</span><span data-l="en">4 rented instances</span></span>
+      <span><b class="zhlab" data-l="zh">軟體</b><b data-l="en">Stack</b> llama.cpp <span class="mono">c589f0e</span> · whisper.cpp <span class="mono">c4ac001</span></span>
+    </div>
+  </header>
+
+  <div class="glance">
+    <div class="g"><div class="n">94%</div>
+      <div class="l" data-l="zh" lang="zh-TW">兩個模型同時常駐並運作時的 VRAM 峰值</div>
+      <div class="l" data-l="en" lang="en">peak VRAM with both models resident and working</div></div>
+    <div class="g"><div class="n">141</div>
+      <div class="l" data-l="zh" lang="zh-TW">LLM 解碼速度 tokens/秒（Gemma 4 26B A4B）</div>
+      <div class="l" data-l="en" lang="en">tok/s LLM decode (Gemma&nbsp;4 26B A4B)</div></div>
+    <div class="g"><div class="n">31×</div>
+      <div class="l" data-l="zh" lang="zh-TW">語音轉錄即時倍速（獨佔 GPU）</div>
+      <div class="l" data-l="en" lang="en">realtime speech transcription, alone</div></div>
+    <div class="g"><div class="n">100%</div>
+      <div class="l" data-l="zh" lang="zh-TW">明顯轉錄錯誤的修正率</div>
+      <div class="l" data-l="en" lang="en">garbled transcript errors corrected</div></div>
+    <div class="g"><div class="n">95%</div>
+      <div class="l" data-l="zh" lang="zh-TW">醫療名詞加註英文的完成率</div>
+      <div class="l" data-l="en" lang="en">medical terms annotated with English</div></div>
+  </div>
+
+  <!-- ================= 1 ================= -->
+  <section>
+    <h2 data-l="zh" lang="zh-TW"><span class="num">01</span>受測 GPU 規格</h2>
+    <h2 data-l="en" lang="en"><span class="num">01</span>GPU under test</h2>
+    <div class="tw">
+      <table>
+        <tbody>
+          <tr><td><span data-l="zh">型號</span><span data-l="en">Model</span></td>
+              <td><strong>NVIDIA RTX PRO 4000 Blackwell</strong></td></tr>
+          <tr><td><span data-l="zh">架構</span><span data-l="en">Architecture</span></td>
+              <td>Blackwell<span data-l="zh">，運算能力</span><span data-l="en">, compute capability</span> <span class="mono">12.0</span> (<span class="mono">sm_120</span>)</td></tr>
+          <tr><td><span data-l="zh">VRAM（標稱）</span><span data-l="en">VRAM, nominal</span></td>
+              <td class="mono">24 GB</td></tr>
+          <tr class="hi"><td><span data-l="zh">VRAM（驅動回報）</span><span data-l="en">VRAM, reported by driver</span></td>
+              <td><strong class="mono">24,467 MiB &nbsp;=&nbsp; 23.89 GiB</strong></td></tr>
+          <tr><td><span data-l="zh">記憶體頻寬</span><span data-l="en">Memory bandwidth</span></td>
+              <td><span class="mono">≈ 529 GB/s</span> <span class="dim" data-l="zh">（20 筆機器回報的中位數）</span><span class="dim" data-l="en">(host-reported median across 20 listings)</span></td></tr>
+          <tr><td><span data-l="zh">主機 CPU / 記憶體</span><span data-l="en">Host CPU / RAM</span></td>
+              <td>12–48 <span data-l="zh">核心</span><span data-l="en">cores</span>, 63–126 GB <span class="dim" data-l="zh">（依機器而異）</span><span class="dim" data-l="en">(varies by host)</span></td></tr>
+          <tr><td><span data-l="zh">租用成本</span><span data-l="en">Rental cost</span></td>
+              <td class="mono">$0.15 – $0.25 / hr</td></tr>
+          <tr><td><span data-l="zh">CUDA / 建置</span><span data-l="en">CUDA / driver</span></td>
+              <td><span data-l="zh">CUDA 12.8 映像檔；兩個引擎皆以</span><span data-l="en">CUDA 12.8 image; both engines built</span> <span class="mono">-DCMAKE_CUDA_ARCHITECTURES=120</span> <span data-l="zh">編譯</span></td></tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">實際可用為 <b>23.89 GiB</b> 而非 24 GB，約有 110 MiB 無法使用。以下所有容量計算皆以 24,467 MiB 為基準。</caption>
+        <caption data-l="en" lang="en">The usable figure is <b>23.89 GiB</b>, not 24 — roughly 110 MiB is unavailable. Every budget below is against 24,467 MiB.</caption>
+      </table>
+    </div>
+    <div class="note">
+      <div class="lab" data-l="zh" lang="zh-TW">為什麼頻寬是關鍵</div>
+      <div class="lab" data-l="en" lang="en">Why bandwidth matters here</div>
+      <p data-l="zh" lang="zh-TW">
+        LLM 解碼受記憶體頻寬限制：每產生一個 token，就必須把模型的啟用權重完整讀取一次。
+        在 529 GB/s 之下，這張卡決定了 token 吞吐量的上限。就 LLM 速度而言，
+        頻寬比核心數或時脈更具預測力。
+      </p>
+      <p data-l="en" lang="en">
+        LLM decode is memory-bandwidth-bound: each generated token reads the model's
+        active weights once. At 529 GB/s this card sets the ceiling for token
+        throughput, and it is the single most predictive spec for LLM speed —
+        more than core count or clock.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 2 ================= -->
+  <section>
+    <h2 data-l="zh" lang="zh-TW"><span class="num">02</span>顯示記憶體用量（兩個模型同時常駐）</h2>
+    <h2 data-l="en" lang="en"><span class="num">02</span>VRAM usage — both models resident</h2>
+    <p class="dim" data-l="zh" lang="zh-TW">
+      以 3 Hz 取樣，涵蓋兩個模型同時載入<em>且實際運作</em>的整段期間，因此為真實峰值而非閒置用量。
+      測試組合為 8K 上下文的 27B 稠密模型，加上 fp16 的 Whisper large-v3。
+    </p>
+    <p class="dim" data-l="en" lang="en">
+      Sampled at 3&nbsp;Hz across the whole window with both models loaded <em>and
+      actively working</em>, so these are true peaks rather than idle footprints.
+      Measured with a 27B dense LLM at 8K context plus Whisper large-v3 at fp16.
+    </p>
+    <div class="tw">
+      <table>
+        <thead>
+          <tr>
+            <th><span data-l="zh">元件</span><span data-l="en">Component</span></th>
+            <th class="n">MiB</th><th class="n">GiB</th>
+            <th class="n"><span data-l="zh">佔比</span><span data-l="en">% of card</span></th>
+            <th><span data-l="zh">比例</span><span data-l="en">Share</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span data-l="zh">LLM 伺服器（27B Q4_K_M，8K 上下文）</span><span data-l="en">LLM server (27B Q4_K_M, 8K ctx)</span></td>
+            <td class="n">18,722</td><td class="n">18.28</td><td class="n">76.5%</td>
+            <td><span class="bar" style="width:76.5%"></span></td>
+          </tr>
+          <tr>
+            <td><span data-l="zh">whisper.cpp large-v3（fp16）增量用量</span><span data-l="en">whisper.cpp large-v3 (fp16), incremental</span></td>
+            <td class="n">4,273</td><td class="n">4.17</td><td class="n">17.5%</td>
+            <td><span class="bar" style="width:17.5%"></span></td>
+          </tr>
+          <tr class="hi">
+            <td><strong><span data-l="zh">峰值（兩者同時運作）</span><span data-l="en">Peak, both active</span></strong></td>
+            <td class="n"><strong>22,995</strong></td><td class="n"><strong>22.46</strong></td><td class="n"><strong>94.0%</strong></td>
+            <td><span class="bar" style="width:94%"></span></td>
+          </tr>
+          <tr>
+            <td><span data-l="zh">剩餘餘裕</span><span data-l="en">Headroom remaining</span></td>
+            <td class="n">1,472</td><td class="n">1.44</td><td class="n">6.0%</td>
+            <td><span class="bar w" style="width:6%"></span></td>
+          </tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">兩個程序皆未發生記憶體不足。Gemma 4 26B A4B 檔案雖較小（14.25 GB），在相同 8K 上下文下佔用約 18.7 GB，因此若改用它，整體配置的計算不變。</caption>
+        <caption data-l="en" lang="en">No out-of-memory error occurred in either process. Gemma&nbsp;4 26B A4B occupies a comparable ~18.7 GB at the same 8K context despite a smaller 14.25 GB file, so the pairing arithmetic is unchanged if it replaces the 27B.</caption>
+      </table>
+    </div>
+    <div class="note">
+      <div class="lab" data-l="zh" lang="zh-TW">兩個模型放得下——但只剩 6%</div>
+      <div class="lab" data-l="en" lang="en">Both models fit — with 6% to spare</div>
+      <p data-l="zh" lang="zh-TW">
+        4-bit 的 27B 級 LLM 與全精度 Whisper large-v3<strong>確實可以同時常駐在一張 24 GB 卡上</strong>。
+        但 6% 的餘裕相當薄：更長的上下文、更大的批次，或第二個並行請求都可能把它吃光。
+        若需要更多空間，把 Whisper 量化到 <code>q5_0</code> 可再空出約 1.9 GB。
+      </p>
+      <p data-l="en" lang="en">
+        A 27B-class LLM at 4-bit and full-precision Whisper large-v3 <strong>do
+        co-reside on one 24 GB card</strong>. 6% headroom is real but thin: a longer
+        context window, a larger batch, or a second concurrent request can close it.
+        Quantizing Whisper to <code>q5_0</code> frees a further ~1.9 GB if margin is needed.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 3 ================= -->
+  <section>
+    <h2 data-l="zh" lang="zh-TW"><span class="num">03</span>LLM 吞吐量 — Gemma 4 26B A4B</h2>
+    <h2 data-l="en" lang="en"><span class="num">03</span>LLM throughput — Gemma 4 26B A4B</h2>
+    <div class="tw">
+      <table>
+        <tbody>
+          <tr><td><span data-l="zh">模型檔案</span><span data-l="en">Model file</span></td>
+              <td class="mono">gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf</td></tr>
+          <tr><td><span data-l="zh">檔案大小</span><span data-l="en">Size on disk</span></td><td class="mono">14.25 GB</td></tr>
+          <tr><td><span data-l="zh">架構</span><span data-l="en">Architecture</span></td>
+              <td><span data-l="zh">專家混合（MoE）—— <strong>128 個專家，26B 中約 4B 啟用</strong>，30 層</span>
+                  <span data-l="en">Mixture-of-experts — <strong>128 experts, ~4B active of 26B</strong>, 30 layers</span></td></tr>
+          <tr class="hi"><td><span data-l="zh">解碼吞吐量</span><span data-l="en">Decode throughput</span></td>
+              <td><strong class="mono">140.7 tokens/sec</strong> <span class="dim" data-l="zh">（關閉推理模式）</span><span class="dim" data-l="en">(reasoning off)</span></td></tr>
+          <tr><td><span data-l="zh">稠密 27B 對照</span><span data-l="en">Dense 27B comparison</span></td><td class="mono">29.4 tok/s</td></tr>
+          <tr><td><span data-l="zh">速度優勢</span><span data-l="en">Speed advantage</span></td>
+              <td><strong class="mono">4.8×</strong> <span data-l="zh">於稠密 27B，且檔案更小</span><span data-l="en">the dense 27B, in a smaller file</span></td></tr>
+          <tr><td><span data-l="zh">上下文長度（實測）</span><span data-l="en">Context — tested</span></td><td class="mono">8,192 tokens</td></tr>
+          <tr><td><span data-l="zh">上下文長度（架構上限）</span><span data-l="en">Context — architectural max</span></td><td class="mono">262,144 tokens (256K)</td></tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">解碼速度取自 10 次改寫請求的平均，貪婪解碼，透過 chat completions 端點。8K 以上的上下文未做壓力測試；實務上的限制是 VRAM 餘裕，而非架構。</caption>
+        <caption data-l="en" lang="en">Decode measured over 10 rewriting requests, greedy, via the chat-completions endpoint. Context above 8K was not stress-tested; VRAM headroom is the practical limit, not the architecture.</caption>
+      </table>
+    </div>
+
+    <h3 data-l="zh" lang="zh-TW">推理模式開啟與關閉——這會完全改變數字</h3>
+    <h3 data-l="en" lang="en">Reasoning on vs off — this changes the number completely</h3>
+    <p class="dim" data-l="zh" lang="zh-TW">
+      Gemma 4 是<strong>推理模型</strong>。預設情況下它會先產生一段思考內容再作答，
+      而執行環境會把思考與答案分開回傳。對於機械性的改寫任務，這段思考是純粹的成本。
+    </p>
+    <p class="dim" data-l="en" lang="en">
+      Gemma 4 is a <strong>reasoning model</strong>. By default it emits a chain of
+      thought before answering, and the runtime returns that separately from the
+      answer. For a mechanical rewriting task this is pure cost.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th><span data-l="zh">伺服器設定</span><span data-l="en">Server setting</span></th>
+          <th><span data-l="zh">有回傳答案？</span><span data-l="en">Answer returned?</span></th>
+          <th class="n"><span data-l="zh">思考內容</span><span data-l="en">Thinking emitted</span></th>
+          <th><span data-l="zh">可用吞吐量</span><span data-l="en">Usable throughput</span></th>
+        </tr></thead>
+        <tbody>
+          <tr class="hi"><td><code>--reasoning off</code></td>
+            <td><strong><span data-l="zh">有</span><span data-l="en">Yes</span></strong></td>
+            <td class="n">0</td><td><strong class="mono">140.7 tok/s</strong></td></tr>
+          <tr><td><code>--reasoning-budget 0</code></td>
+            <td><span data-l="zh">有</span><span data-l="en">Yes</span></td>
+            <td class="n">0</td><td class="mono">~148 tok/s</td></tr>
+          <tr><td><em><span data-l="zh">預設（推理開啟）</span><span data-l="en">default (reasoning on)</span></em></td>
+            <td><strong style="color:var(--warn)"><span data-l="zh">沒有——空白</span><span data-l="en">No — empty</span></strong></td>
+            <td class="n">1,174 <span data-l="zh">字</span><span data-l="en">chars</span></td>
+            <td class="dim"><span data-l="zh">在 400 token 預算內為 0</span><span data-l="en">0 usable tok/s within a 400-token budget</span></td></tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">開啟推理時，400 token 的預算被思考完全用光，答案欄位回傳空白。推理並不會讓每個 token 變慢——它是把 token 花在別的地方。</caption>
+        <caption data-l="en" lang="en">With reasoning enabled, a 400-token budget was consumed entirely by thinking and the answer field came back empty. Reasoning does not make the model slower per token — it spends the tokens elsewhere.</caption>
+      </table>
+    </div>
+    <div class="note">
+      <div class="lab" data-l="zh" lang="zh-TW">建議</div>
+      <div class="lab" data-l="en" lang="en">Recommendation</div>
+      <p data-l="zh" lang="zh-TW">
+        這個任務請<strong>關閉推理模式</strong>。轉錄整理與名詞標註都是機械性工作，
+        思考階段只會增加延遲與 token 成本，對兩項實測指標都沒有幫助。
+        保持開啟還有一個風險：一旦預算在思考中途用盡，就會回傳空白答案。
+      </p>
+      <p data-l="en" lang="en">
+        Run this task with <strong>reasoning disabled</strong>. Transcript cleanup and
+        term annotation are mechanical; the thinking pass adds latency and token cost
+        without improving either measured metric. Leaving it on also risks an empty
+        response whenever the budget is exhausted mid-thought.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 4 ================= -->
+  <section>
+    <h2 data-l="zh" lang="zh-TW"><span class="num">04</span>語音辨識吞吐量 — whisper.cpp large-v3</h2>
+    <h2 data-l="en" lang="en"><span class="num">04</span>Speech recognition throughput — whisper.cpp large-v3</h2>
+    <p class="dim" data-l="zh" lang="zh-TW">
+      以 <strong>×RT（即時倍速）</strong>表示：30× 代表一小時的音訊在兩分鐘內轉錄完成。
+      模型為 <code>ggml-large-v3.bin</code>，fp16，CUDA。
+    </p>
+    <p class="dim" data-l="en" lang="en">
+      Expressed as <strong>×RT</strong> (times realtime): 30× means one hour of audio
+      transcribes in two minutes. Model <code>ggml-large-v3.bin</code>, fp16, CUDA.
+    </p>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th><span data-l="zh">情境</span><span data-l="en">Condition</span></th>
+          <th><span data-l="zh">音訊</span><span data-l="en">Audio</span></th>
+          <th class="n">×RT</th>
+          <th class="n"><span data-l="zh">VRAM 峰值</span><span data-l="en">Peak VRAM</span></th>
+        </tr></thead>
+        <tbody>
+          <tr class="hi">
+            <td><strong><span data-l="zh">獨佔 GPU</span><span data-l="en">Alone, GPU dedicated</span></strong></td>
+            <td><span data-l="zh">30 分鐘，199 位不同說話者</span><span data-l="en">30 min, 199 varied speakers</span></td>
+            <td class="n"><strong>31.0×</strong></td><td class="n">4,276 MiB</td>
+          </tr>
+          <tr>
+            <td><span data-l="zh">獨佔，重複音訊</span><span data-l="en">Alone, repetitive audio</span></td>
+            <td><span data-l="zh">3 分鐘，同一段循環</span><span data-l="en">3 min, one clip looped</span></td>
+            <td class="n">23.0×</td><td class="n">—</td>
+          </tr>
+          <tr>
+            <td><strong><span data-l="zh">與生成中的 LLM 共用 GPU</span><span data-l="en">Sharing the GPU with the LLM generating</span></strong></td>
+            <td><span data-l="zh">3 分鐘</span><span data-l="en">3 min</span></td>
+            <td class="n"><strong>12.4×</strong></td><td class="n">—</td>
+          </tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">共用時的範圍為 10.5–14.7×。音訊內容會明顯影響數字：乾淨的朗讀語音每秒解碼較快，因此兩列「獨佔」並不能直接互相比較。</caption>
+        <caption data-l="en" lang="en">Contended range was 10.5–14.7×. Audio content changes the number materially: clean read speech decodes faster per second than the repetitive clip, so the two "alone" rows are not directly comparable.</caption>
+      </table>
+    </div>
+    <div class="note">
+      <div class="lab" data-l="zh" lang="zh-TW">餘裕相當充足</div>
+      <div class="lab" data-l="en" lang="en">Headroom is generous</div>
+      <p data-l="zh" lang="zh-TW">
+        即使在最差的實測情境——與正在生成的 LLM 共用同一張卡——轉錄仍達到
+        <strong>即時速度的 10 倍以上</strong>。單張卡足以應付多個病房的連續口述並仍有餘裕。
+        這裡的瓶頸不是吞吐量，而是 VRAM。
+      </p>
+      <p data-l="en" lang="en">
+        Even at its worst measured point — sharing the card with an actively generating
+        LLM — transcription ran <strong>more than 10× faster than realtime</strong>.
+        A single card can keep up with continuous dictation from several wards with
+        room left over. Throughput is not the constraint here; VRAM is.
+      </p>
+    </div>
+  </section>
+
+  <!-- ================= 5 ================= -->
+  <section>
+    <h2 data-l="zh" lang="zh-TW"><span class="num">05</span>任務準確率 — 轉錄整理與名詞標註</h2>
+    <h2 data-l="en" lang="en"><span class="num">05</span>Task accuracy — cleanup and term annotation</h2>
+    <p class="dim" data-l="zh" lang="zh-TW">
+      10 份合成的繁體中文交班轉錄，先寫成正確版本再刻意加入錯誤，因此有精確的標準答案。
+      共 24 個注入錯誤、56 個名詞標註點。所有內容皆為虛構——不含任何病人資料。
+      此處的準確率應視為<strong>下限</strong>：這些測試使用通用提示詞與示範性名詞表，
+      若以真實現場資料妥善指示模型——病房自己的名詞表、書寫慣例、以及好的交班範例——
+      表現會有明顯提升。
+    </p>
+    <p class="dim" data-l="en" lang="en">
+      10 synthetic zh-TW handover transcripts, authored clean then deliberately
+      corrupted, giving exact ground truth. 24 injected errors, 56 term-annotation
+      slots. All content invented — no patient data. Accuracy here should be read as a
+      <strong>floor</strong>: these runs used a generic prompt and a representative glossary,
+      and would improve substantially once the model is properly instructed with real field
+      data — the ward's own term list, house style, and worked examples of good handovers.
+    </p>
+
+    <div class="note">
+      <div class="lab" data-l="zh" lang="zh-TW">關於 MedGemma 的定位</div>
+      <div class="lab" data-l="en" lang="en">On MedGemma's inclusion</div>
+      <p data-l="zh" lang="zh-TW">
+        <strong>MedGemma 在此僅供參考。</strong>我們發現對於<em>非正式</em>的醫療任務——
+        交班、行政會議紀錄、日常文書——經過醫療微調的模型
+        <strong>不見得比通用 LLM 更有效</strong>。它的訓練聚焦於臨床推理與考試型知識，
+        而這個任務幾乎用不到；反而是它需要的能力——遵循指示、依名詞表標註、忠實改寫——
+        正是通用模型領先的地方。MedGemma 唯一勝出的是下方的 B 類，
+        也就是需要判斷臨床合理性的情況。
+      </p>
+      <p data-l="en" lang="en">
+        <strong>MedGemma is shown for reference only.</strong> We found that for
+        <em>informal</em> medical tasks — shift handovers, administrative meeting notes,
+        routine documentation — a medically fine-tuned model may be
+        <strong>less effective than a good general-purpose LLM</strong>. Its training
+        targets clinical reasoning and exam-style knowledge, which this task barely uses,
+        while the abilities it does need — instruction-following, glossary adherence,
+        faithful rewriting — are exactly where the general models led. The single place
+        MedGemma outperformed was class B below, where clinical plausibility matters.
+      </p>
+    </div>
+
+    <h3 data-l="zh" lang="zh-TW">（a）轉錄錯誤修正</h3>
+    <h3 data-l="en" lang="en">(a) Transcript error correction</h3>
+    <p class="dim" data-l="zh" lang="zh-TW">錯誤依「文字階段是否有可能修正」分類。</p>
+    <p class="dim" data-l="en" lang="en">Errors are split by whether text-stage repair is even possible.</p>
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th><span data-l="zh">錯誤類型</span><span data-l="en">Error class</span></th>
+          <th><span data-l="zh">範例</span><span data-l="en">Example</span></th>
+          <th class="n">Gemma 4</th><th class="n">MedGemma 27B</th><th class="n">Gemma 3 27B</th>
+        </tr></thead>
+        <tbody>
+          <tr class="hi">
+            <td><strong><span data-l="zh">A — 亂碼型</span><span data-l="en">A — garbled</span></strong><br>
+                <span class="dim" data-l="zh">在上下文中不成中文</span><span class="dim" data-l="en">not valid Chinese in context</span></td>
+            <td class="zh">點低 → 點滴</td>
+            <td class="n"><strong>100%</strong></td><td class="n">94%</td><td class="n">100%</td>
+          </tr>
+          <tr>
+            <td><strong><span data-l="zh">B — 看似合理</span><span data-l="en">B — plausible</span></strong><br>
+                <span class="dim" data-l="zh">中文通順但臨床上錯誤</span><span class="dim" data-l="en">valid but clinically wrong</span></td>
+            <td class="zh">進食 → 禁食</td>
+            <td class="n">25%</td><td class="n"><strong>75%</strong></td><td class="n">25%</td>
+          </tr>
+          <tr>
+            <td><strong><span data-l="zh">C — 無法偵測</span><span data-l="en">C — undetectable</span></strong><br>
+                <span class="dim" data-l="zh">否定詞遺失</span><span class="dim" data-l="en">dropped negation</span></td>
+            <td class="zh">有藥物過敏 → 無藥物過敏</td>
+            <td class="n">0%</td><td class="n">0%</td><td class="n">0%</td>
+          </tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">A 類 n=16、B 類 n=4、C 類 n=4。B 類樣本太少，不足以據此排名模型，但那是唯一一處醫療微調模型勝過通用模型的地方。</caption>
+        <caption data-l="en" lang="en">Class A n=16, B n=4, C n=4. Class B's sample is too small to rank models confidently, but it is the one place a medically tuned model outperformed a general one.</caption>
+      </table>
+    </div>
+
+    <h3 data-l="zh" lang="zh-TW">（b）醫療名詞加註原文英文</h3>
+    <h3 data-l="en" lang="en">(b) Medical term annotation with original English</h3>
+    <p class="dim" data-l="zh" lang="zh-TW">
+      模型會拿到一份名詞對照表，須在每個對應名詞後以括號補上英文。
+      以下是實測中的三個例子，第一個同時示範了在同一次處理中修正轉錄錯誤：
+    </p>
+    <p class="dim" data-l="en" lang="en">
+      The model receives a glossary and must append the English in parentheses after each
+      matching term. Three real examples from the run — the first also shows a transcription
+      error being corrected in the same pass:
+    </p>
+
+    <div class="egs">
+      <div class="eg">
+        <div class="eg-l" data-l="zh">轉錄輸入</div><div class="eg-l" data-l="en">Transcript in</div>
+        <div class="eg-t">…生命<span class="bad">症狀</span>穩定…</div>
+        <div class="eg-l" data-l="zh">整理輸出</div><div class="eg-l" data-l="en">Cleaned out</div>
+        <div class="eg-t">…生命<span class="fix">徵象</span><span class="ann">（vital signs）</span>穩定…</div>
+        <div class="eg-n" data-l="zh">同一次處理中同時修正同音字並加註英文。</div>
+        <div class="eg-n" data-l="en">Homophone corrected <em>and</em> annotated in one pass.</div>
+      </div>
+      <div class="eg">
+        <div class="eg-l" data-l="zh">轉錄輸入</div><div class="eg-l" data-l="en">Transcript in</div>
+        <div class="eg-t">…血氧飽和度 96%，用鼻導管兩公升…</div>
+        <div class="eg-l" data-l="zh">整理輸出</div><div class="eg-l" data-l="en">Cleaned out</div>
+        <div class="eg-t">…血氧飽和度<span class="ann">（SpO2）</span>96%，使用鼻導管<span class="ann">（nasal cannula）</span>2 L…</div>
+        <div class="eg-n" data-l="zh">兩個名詞皆標註；口語的「兩公升」正規化為 2 L。</div>
+        <div class="eg-n" data-l="en">Two terms annotated; spoken 兩公升 normalised to 2 L.</div>
+      </div>
+      <div class="eg">
+        <div class="eg-l" data-l="zh">轉錄輸入</div><div class="eg-l" data-l="en">Transcript in</div>
+        <div class="eg-t">…導尿管留置中，尿量二十四小時一千兩百西西…</div>
+        <div class="eg-l" data-l="zh">整理輸出</div><div class="eg-l" data-l="en">Cleaned out</div>
+        <div class="eg-t">…導尿管<span class="ann">（Foley catheter）</span>留置中，24 小時尿量<span class="ann">（urine output）</span>1200 cc…</div>
+        <div class="eg-n" data-l="zh">中文數字改以阿拉伯數字呈現——資訊完整保留，並非遺失。</div>
+        <div class="eg-n" data-l="en">Chinese numerals rendered as digits — information preserved, not lost.</div>
+      </div>
+    </div>
+
+    <div class="tw">
+      <table>
+        <thead><tr>
+          <th><span data-l="zh">模型</span><span data-l="en">Model</span></th>
+          <th class="n"><span data-l="zh">標註數</span><span data-l="en">Terms annotated</span></th>
+          <th class="n"><span data-l="zh">完成率</span><span data-l="en">Rate</span></th>
+          <th class="n"><span data-l="zh">英文標錯</span><span data-l="en">Wrong English</span></th>
+          <th><span data-l="zh">覆蓋率</span><span data-l="en">Coverage</span></th>
+        </tr></thead>
+        <tbody>
+          <tr class="hi"><td><strong>Gemma 4 26B A4B</strong></td>
+            <td class="n">53 / 56</td><td class="n"><strong>95%</strong></td><td class="n">0</td>
+            <td><span class="bar" style="width:95%"></span></td></tr>
+          <tr><td>Gemma 3 27B</td>
+            <td class="n">42 / 56</td><td class="n">75%</td><td class="n">0</td>
+            <td><span class="bar" style="width:75%"></span></td></tr>
+          <tr><td>MedGemma 27B</td>
+            <td class="n">37 / 56</td><td class="n">66%</td><td class="n">1</td>
+            <td><span class="bar" style="width:66%"></span></td></tr>
+        </tbody>
+        <caption data-l="zh" lang="zh-TW">提示詞中提供 40 個名詞的對照表。輸出格式為：血氧飽和度（SpO2）。標註了錯誤的英文算作失敗，不計為完成。</caption>
+        <caption data-l="en" lang="en">Given a 40-term glossary in the prompt. Output form: 血氧飽和度（SpO2）. An annotation with the wrong English counts as a failure, not a pass.</caption>
+      </table>
+    </div>
+
+    <div class="flag">
+      <div class="lab" data-l="zh" lang="zh-TW">安全性發現——請務必處理</div>
+      <div class="lab" data-l="en" lang="en">Safety finding — act on this</div>
+      <p data-l="zh" lang="zh-TW">
+        當語音辨識<strong>漏掉否定詞</strong>時，錯誤的句子在文法與語意上都完全通順，
+        因此下游沒有任何方法能偵測出來。三個模型在這一類都是 <strong>4 題全錯</strong>，
+        而且每一個都把錯誤改寫得比原始轉錄<em>更有權威感</em>。其中一個把漏掉否定的過敏敘述
+        寫成<span class="zh">「無藥物過敏<strong>紀錄</strong>」</span>，
+        讀起來像是已經查證過的病歷記載，而不是護理師口頭說的一句話。
+      </p>
+      <p data-l="en" lang="en">
+        When speech recognition <strong>drops a negation</strong>, the corrupted sentence
+        stays grammatical and plausible, so nothing downstream can detect it. All three
+        models scored <strong>0 of 4</strong> — and each rewrote the error into more
+        confident prose than the raw transcript. One rendered a dropped allergy negation
+        as <span class="zh">「無藥物過敏<strong>紀錄</strong>」</span>, which reads like a
+        verified chart entry rather than a nurse's spoken remark.
+      </p>
+      <p data-l="zh" lang="zh-TW">
+        <strong>整理過程會提高錯誤內容的可信度外觀。</strong>
+        過敏、禁食狀態及其他否定資訊，必須在文字階段之外確認——
+        例如向護理師覆誦確認，或改以結構化欄位擷取。
+      </p>
+      <p data-l="en" lang="en">
+        <strong>Cleanup raises the apparent credibility of corrupted input.</strong>
+        Allergies, NPO status and other negations must be confirmed outside the text
+        stage — read-back to the nurse, or captured as structured fields.
+      </p>
+    </div>
+
+    <div class="note">
+      <div class="lab" data-l="zh" lang="zh-TW">另一項必要處理</div>
+      <div class="lab" data-l="en" lang="en">Also required</div>
+      <p data-l="zh" lang="zh-TW">
+        三個模型在 <strong>10 份回覆中全部 10 份</strong>都有簡體字混入原本的繁體輸出，
+        比例約為每三百字一個。台灣使用情境下，輸出後加一道 OpenCC <code>s2t</code>
+        轉換是必要而非選配——成本極低，且結果完全確定。
+      </p>
+      <p data-l="en" lang="en">
+        Every model leaked Simplified characters into otherwise-Traditional output in
+        <strong>10 of 10</strong> responses, at roughly one character in three hundred.
+        An OpenCC <code>s2t</code> pass on output is mandatory, not optional, for
+        Taiwan use. It is cheap and fully deterministic.
+      </p>
+    </div>
+  </section>
+
+  <hr>
+
+  <section>
+    <h2 data-l="zh" lang="zh-TW"><span class="num">—</span>注意事項</h2>
+    <h2 data-l="en" lang="en"><span class="num">—</span>Caveats</h2>
+    <ul data-l="zh" lang="zh-TW">
+      <li><strong>吞吐量數字是單一模型獨立執行的結果。</strong>兩個引擎同時運作會互相拖慢：實測中 LLM 保留 76% 的獨立解碼速度，轉錄保留 54% 的獨立 ×RT。做容量規劃時請以峰值相加，而非平均值。</li>
+      <li><strong>準確率測試規模很小</strong>——10 個案例、24 個注入錯誤，其中 B 類只有 4 題。僅供方向參考，不足以作為定論。</li>
+      <li><strong>錯誤模型是人工設計的</strong>，依據常見的國語誤聽樣態，而非從實際環境的轉錄結果中蒐集。</li>
+      <li><strong>真實世界最主要的失敗模式並未納入測試。</strong>在地與口語化的說法——台語腔國語、病房行話、口說縮寫——在 LLM 看到之前就已經被辨識錯誤，而且會以通順但錯誤的文字送進來。此處的修正率是文字階段整理能達到的<em>上限</em>，不是實際部署準確率的預測。</li>
+      <li><strong>8K 以上的上下文未經測試。</strong>模型支援 256K，但在這張卡上真正的限制是 VRAM 餘裕而非架構。</li>
+      <li>每種設定各只測一台機器；租用 GPU 在時脈、功耗上限與 PCIe 拓撲上會有差異。</li>
+    </ul>
+    <ul data-l="en" lang="en">
+      <li><strong>Throughput figures are single-model.</strong> Running both engines concurrently costs both: in direct measurement the LLM retained 76% of its solo decode rate and transcription 54% of its solo ×RT. Sum the peaks, not the averages, when sizing.</li>
+      <li><strong>The accuracy test is small</strong> — 10 cases, 24 injected errors, with only 4 in class B. Directional, not definitive.</li>
+      <li><strong>The error model is hand-authored</strong> from plausible Mandarin misrecognition patterns, not harvested from production transcripts.</li>
+      <li><strong>The dominant real-world failure is not modelled.</strong> Local and casual wording — Taiwanese-inflected Mandarin, ward slang, spoken abbreviations — is mangled before the LLM ever sees it and arrives as fluent, wrong text. Correction rates here are a <em>ceiling</em> on what text-stage cleanup can achieve, not a prediction of production accuracy.</li>
+      <li><strong>Context above 8K was not tested.</strong> The model supports 256K; VRAM headroom, not the architecture, is the binding limit on this card.</li>
+      <li>Single host per configuration; rented GPUs vary in clocks, power limit and PCIe topology.</li>
+    </ul>
+    <p class="foot" data-l="zh" lang="zh-TW">
+      量測期間 2026-08-23 至 2026-08-31，共四台租用的 RTX PRO 4000 機器。
+      引擎版本：llama.cpp <span class="mono">c589f0e</span>、whisper.cpp <span class="mono">c4ac001</span>，
+      皆以 CUDA <span class="mono">sm_120</span> 編譯。測試集、評分程式與原始紀錄與本報告一併版控。
+    </p>
+    <p class="foot" data-l="en" lang="en">
+      Measured across four rented RTX PRO 4000 instances, 2026-08-23 to 2026-08-31.
+      Engines: llama.cpp <span class="mono">c589f0e</span>, whisper.cpp <span class="mono">c4ac001</span>,
+      both CUDA <span class="mono">sm_120</span>. Test set, scoring harness and raw logs are
+      committed alongside this report.
+    </p>
+  </section>
+
+</div>
+
+<script>
+  (function () {
+    var root = document.documentElement;
+    var btns = document.querySelectorAll(".langbtn");
+    function set(lang) {
+      root.setAttribute("data-lang", lang === "en" ? "en" : "zh");
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.set === lang)); });
+    }
+    btns.forEach(function (b) { b.addEventListener("click", function () { set(b.dataset.set); }); });
+  })();
+</script>
