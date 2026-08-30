@@ -74,3 +74,80 @@ MedGemma and Gemma 3 both stopped cleanly.
 - **10 cases, 24 injections.** Class B is n=4, so MedGemma's 75% vs 25% edge is suggestive, not established. It is the only place in #16 or #17 where medical fine-tuning showed any benefit.
 - The error model is **hand-authored** from plausible Mandarin ASR failure shapes, not harvested from real Whisper zh-TW output.
 - **The dominant real-world failure mode is not modelled at all.** Local and casual wording — 台語-inflected Mandarin, ward slang, spoken abbreviations — is mis-transcribed before the LLM ever sees it, and arrives as fluent, wrong text. Class C is one narrow instance of that larger problem. Correction rates here are therefore a **ceiling on what text-stage cleanup can achieve**, not a prediction of production accuracy.
+
+---
+
+# CORRECTED RUN — Gemma 4 is a reasoning model (2026-08-30, instance 49218673)
+
+Everything above was produced through llama-server's raw `/completion` endpoint
+with a hand-built prompt string — **no chat template applied**. That was a
+methodology bug affecting all three models, and it mattered most for Gemma 4.
+
+## What the "rambling" actually was
+
+Gemma 4 26B A4B is a **reasoning model**. Given a raw prompt with no template, its
+chain-of-thought had nowhere to go and leaked into the output: the `<|channel>thought`
+token was its reasoning-channel marker, and the "invented patient 三床李小明" was it
+*reasoning about* an example. Not a defective model — a reasoning model used without
+reasoning support.
+
+Confirmed directly on the box. Through the chat endpoint, llama.cpp splits the reply:
+
+| server flag | `content` | `reasoning_content` | finish |
+|---|---|---|---|
+| *(default)* | **empty** | 1174 chars | length |
+| `--reasoning off` | populated ✅ | 0 | ok |
+| `--reasoning-budget 0` | populated ✅ | 0 | stop |
+
+By default the entire token budget goes to thinking and `content` comes back empty.
+
+**A second self-inflicted bug on the way**: the first attempted fix added `<|channel`
+to the stop list, which matches Gemma 4's *first* reasoning token and truncated every
+response at **token 1** — a whole run of 0% scores. Never stop on `<|channel`,
+`<start_of_turn>`, or any template marker; EOS is handled by the template.
+
+## Corrected results — chat endpoint + `--reasoning off`
+
+| metric | **Gemma 4 26B A4B** | MedGemma 27B | Gemma 3 27B |
+|---|---|---|---|
+| **decode tok/s** | **140.7** | 29.4 | 29.3 |
+| A — garbled fixed | **16/16 (100%)** | 15/16 (94%) | **16/16 (100%)** |
+| B — needs clinical reasoning | 1/4 (25%) | **3/4 (75%)** | 1/4 (25%) |
+| C — undetectable *(ceiling)* | 0/4 | 0/4 | 0/4 |
+| term annotation | **53/56 (95%)** | 37/56 (66%) | 42/56 (75%) |
+| wrong English on a term | 0 | 1 | 0 |
+| fact preservation (verbatim) | 69% | 83% | **89%** |
+| **invented bed IDs (ramble)** | **0** | **0** | **0** |
+| finish = stop / length | 10 / 0 | 10 / 0 | 10 / 0 |
+| output/input length | 1.77 | 1.62 | 1.65 |
+
+**The rambling is gone**: 0 invented beds, 10/10 clean stops, output only 1.77× the
+input. Gemma 4 also improved on term annotation (93% → 95%) and holds 100% on class A.
+
+Decode drops 152.3 → 140.7 tok/s versus the untemplated run — the template adds real
+tokens — but it is still **4.8×** the dense 27B models.
+
+## What did and did not change
+
+- **Conclusions hold.** Gemma 4 leads the mechanical metrics at ~5× the speed in a
+  smaller file; MedGemma still uniquely leads class B (3/4 vs 1/4), the only place in
+  #16 or #17 where medical fine-tuning helped; class C is still 0/4 everywhere.
+- **Gemma 3 gained** on class A (94% → 100%) and term annotation (71% → 75%), so the
+  missing template was mildly penalising it too.
+- **The safety finding is unchanged.** All three still propagate the dropped-negation
+  allergy error and still render it more authoritatively than the raw transcript.
+- **Simplified leakage unchanged** at 10/10 for every model. OpenCC `s2t` on output
+  remains mandatory.
+
+## Operational note: a costly process-detection bug
+
+This instance ran **11.1 hours ($2.68)** while doing nothing. A completion check used
+`pgrep -f hv_eval.py` inside an SSH command whose own command line contained that
+string, so it matched itself and reported "running" for a process that had never
+started. A false positive is indistinguishable from healthy progress, which is why it
+went unnoticed for hours.
+
+Detect completion with a **marker file** (`[ -f /root/RERUN_OK ]`) or `pgrep -x` /
+`[p]attern` bracket matching — never a bare `pgrep -f` on a string that appears in the
+checking command. The same self-match wasted work twice earlier in this session
+(killing a shell during the vLLM run, and silently skipping a DFLASH_TOKENS A/B).

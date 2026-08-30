@@ -15,6 +15,7 @@ def post(p, payload, t=300):
 
 def start(model):
     p = subprocess.Popen([LS,"-m",model,"-ngl","999","-fa","on","-c","8192",
+                          "--reasoning","off",   # Gemma 4 thinks by default; we want the answer
                           "--host","127.0.0.1","--port",str(PORT)],
                          stdout=open("/root/hv_server.log","a"),
                          stderr=subprocess.STDOUT, preexec_fn=os.setsid)
@@ -58,7 +59,10 @@ def run(tag, model):
                 "messages": [{"role": "user", "content": build_prompt(c["transcript"])}],
                 "max_tokens": 600, "temperature": 0,
                 # belt and braces on top of the template's own EOS
-                "stop": ["<end_of_turn>", "<|channel", "<start_of_turn>", "\n---", "【交班轉錄】"],
+                # NOTE: never stop on "<|channel" / "<start_of_turn>" — Gemma 4 emits a
+                # reasoning marker first and those truncate at token 1. EOS is handled
+                # by the chat template; these are only guards against continuation.
+                "stop": ["【交班轉錄】", "\n---\n"],
             })
             ch = r["choices"][0]
             out = (ch["message"]["content"] or "").strip()
